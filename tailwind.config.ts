@@ -61,6 +61,13 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				transport: {
+					blue: 'hsl(var(--transport-blue))',
+					'blue-light': 'hsl(var(--transport-blue-light))',
+					green: 'hsl(var(--transport-green))',
+					orange: 'hsl(var(--transport-orange))',
+					red: 'hsl(var(--transport-red))'
 				}
 			},
 			borderRadius: {

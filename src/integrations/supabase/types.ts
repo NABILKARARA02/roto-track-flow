@@ -14,16 +14,282 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          address: string | null
+          created_at: string | null
+          email: string | null
+          id: string
+          name: string
+          phone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      deliveries: {
+        Row: {
+          current_location: unknown | null
+          id: string
+          notes: string | null
+          order_id: string
+          status: string | null
+          timestamp: string | null
+        }
+        Insert: {
+          current_location?: unknown | null
+          id?: string
+          notes?: string | null
+          order_id: string
+          status?: string | null
+          timestamp?: string | null
+        }
+        Update: {
+          current_location?: unknown | null
+          id?: string
+          notes?: string | null
+          order_id?: string
+          status?: string | null
+          timestamp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          client_id: string
+          company_id: string | null
+          created_at: string | null
+          delivery_address: string
+          delivery_date: string | null
+          delivery_location: unknown | null
+          description: string | null
+          driver_id: string | null
+          estimated_delivery: string | null
+          id: string
+          pickup_address: string
+          pickup_date: string | null
+          pickup_location: unknown | null
+          price: number | null
+          status: Database["public"]["Enums"]["order_status"] | null
+          updated_at: string | null
+          vehicle_id: string | null
+          weight_kg: number | null
+        }
+        Insert: {
+          client_id: string
+          company_id?: string | null
+          created_at?: string | null
+          delivery_address: string
+          delivery_date?: string | null
+          delivery_location?: unknown | null
+          description?: string | null
+          driver_id?: string | null
+          estimated_delivery?: string | null
+          id?: string
+          pickup_address: string
+          pickup_date?: string | null
+          pickup_location?: unknown | null
+          price?: number | null
+          status?: Database["public"]["Enums"]["order_status"] | null
+          updated_at?: string | null
+          vehicle_id?: string | null
+          weight_kg?: number | null
+        }
+        Update: {
+          client_id?: string
+          company_id?: string | null
+          created_at?: string | null
+          delivery_address?: string
+          delivery_date?: string | null
+          delivery_location?: unknown | null
+          description?: string | null
+          driver_id?: string | null
+          estimated_delivery?: string | null
+          id?: string
+          pickup_address?: string
+          pickup_date?: string | null
+          pickup_location?: unknown | null
+          price?: number | null
+          status?: Database["public"]["Enums"]["order_status"] | null
+          updated_at?: string | null
+          vehicle_id?: string | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          company_id: string | null
+          created_at: string | null
+          email: string
+          full_name: string
+          id: string
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string | null
+          email: string
+          full_name: string
+          id: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          updated_at?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_profiles_company"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicles: {
+        Row: {
+          brand: string
+          capacity_kg: number | null
+          created_at: string | null
+          current_location: unknown | null
+          driver_id: string | null
+          id: string
+          last_maintenance_date: string | null
+          mileage: number | null
+          model: string
+          next_maintenance_date: string | null
+          plate_number: string
+          status: Database["public"]["Enums"]["vehicle_status"] | null
+          updated_at: string | null
+          year: number | null
+        }
+        Insert: {
+          brand: string
+          capacity_kg?: number | null
+          created_at?: string | null
+          current_location?: unknown | null
+          driver_id?: string | null
+          id?: string
+          last_maintenance_date?: string | null
+          mileage?: number | null
+          model: string
+          next_maintenance_date?: string | null
+          plate_number: string
+          status?: Database["public"]["Enums"]["vehicle_status"] | null
+          updated_at?: string | null
+          year?: number | null
+        }
+        Update: {
+          brand?: string
+          capacity_kg?: number | null
+          created_at?: string | null
+          current_location?: unknown | null
+          driver_id?: string | null
+          id?: string
+          last_maintenance_date?: string | null
+          mileage?: number | null
+          model?: string
+          next_maintenance_date?: string | null
+          plate_number?: string
+          status?: Database["public"]["Enums"]["vehicle_status"] | null
+          updated_at?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
     }
     Enums: {
-      [_ in never]: never
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "in_transit"
+        | "delivered"
+        | "cancelled"
+      user_role: "client" | "driver" | "admin"
+      vehicle_status: "available" | "in_use" | "maintenance" | "out_of_service"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +416,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      order_status: [
+        "pending",
+        "confirmed",
+        "in_transit",
+        "delivered",
+        "cancelled",
+      ],
+      user_role: ["client", "driver", "admin"],
+      vehicle_status: ["available", "in_use", "maintenance", "out_of_service"],
+    },
   },
 } as const
