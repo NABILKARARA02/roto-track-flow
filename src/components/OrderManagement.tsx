@@ -151,26 +151,23 @@ export default function OrderManagement() {
     try {
       setIsCalculatingPrice(true);
       
-      // Using OpenRouteService free API for distance calculation
-      const response = await fetch('https://api.openrouteservice.org/v2/directions/driving-car/geojson', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': '5b3ce3597851110001cf6248a15b72a89cd74ae8baf66e82b0c2ecbe' // Free API key
-        },
-        body: JSON.stringify({
-          coordinates: [
-            [0, 0], // Will be replaced by geocoding
-            [0, 0]  // Will be replaced by geocoding
-          ],
-          format: 'geojson'
-        })
+      // Call secure edge function for distance calculation
+      const { data, error } = await supabase.functions.invoke('calculate-distance', {
+        body: { origin, destination }
       });
 
-      // For demo purposes, simulate distance calculation
-      // In production, you would use proper geocoding + routing API
-      const simulatedDistance = Math.random() * 50 + 10; // 10-60 km
-      return simulatedDistance;
+      if (error) {
+        console.error('Distance calculation error:', error);
+        return null;
+      }
+
+      const distanceKm = data?.distance;
+      if (distanceKm) {
+        console.log(`Distance calculated: ${distanceKm} km`);
+        return distanceKm;
+      }
+      
+      return null;
     } catch (error) {
       console.error('Error calculating distance:', error);
       return null;
