@@ -1,4 +1,5 @@
 import { useAuth } from '@/hooks/useAuth';
+import { useDriverOrders } from '@/hooks/useDriverOrders';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,10 +11,12 @@ import {
   Clock, 
   CheckCircle, 
   AlertCircle,
-  MapPin
+  MapPin,
+  Car
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 
 interface DashboardStats {
   totalOrders: number;
@@ -28,6 +31,7 @@ interface DashboardStats {
 
 export default function Dashboard() {
   const { profile } = useAuth();
+  const driverData = useDriverOrders();
   const [stats, setStats] = useState<DashboardStats>({
     totalOrders: 0,
     activeOrders: 0,
@@ -50,12 +54,28 @@ export default function Dashboard() {
 
     try {
       // Fetch orders based on user role
+      if (profile.role === 'driver') {
+        // Pour les chauffeurs, utiliser les données du hook useDriverOrders
+        const orders = driverData.assignedOrders;
+        setStats({
+          totalOrders: orders.length,
+          activeOrders: orders.filter(o => ['confirmed', 'in_transit'].includes(o.status)).length,
+          totalVehicles: 0,
+          activeVehicles: 0,
+          totalUsers: 0,
+          pendingOrders: driverData.availableOrders.length,
+          deliveredOrders: orders.filter(o => o.status === 'delivered').length,
+          inTransitOrders: orders.filter(o => o.status === 'in_transit').length
+        });
+        setRecentOrders(orders.slice(0, 5));
+        setLoading(driverData.loading);
+        return;
+      }
+
       let ordersQuery = supabase.from('orders').select('*');
       
       if (profile.role === 'client') {
         ordersQuery = ordersQuery.eq('client_id', profile.id);
-      } else if (profile.role === 'driver') {
-        ordersQuery = ordersQuery.eq('driver_id', profile.id);
       }
 
       const { data: orders } = await ordersQuery.order('created_at', { ascending: false });
@@ -230,11 +250,114 @@ export default function Dashboard() {
         )}
       </div>
 
+      {/* Section spéciale pour les chauffeurs */}
+      {profile?.role === 'driver' && (
+        <>
+          {/* Informations du véhicule */}
+          {driverData.driverVehicle && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Car className="h-5 w-5" />
+                  <span>Mon Véhicule</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">{driverData.driverVehicle.brand} {driverData.driverVehicle.model}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Capacité: {driverData.driverVehicle.capacity_kg} kg
+                    </p>
+                  </div>
+                  <Badge variant={driverData.driverVehicle.status === 'available' ? 'default' : 'secondary'}>
+                    {driverData.driverVehicle.status === 'available' ? 'Disponible' : 'En service'}
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Localisation actuelle */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <MapPin className="h-5 w-5" />
+                <span>Ma Zone Actuelle</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <p className="font-medium">{profile.ville_actuelle || 'Non définie'}</p>
+                <Badge variant={profile.statut_disponibilite === 'disponible' ? 'default' : 'secondary'}>
+                  {profile.statut_disponibilite === 'disponible' ? 'Disponible' : 
+                   profile.statut_disponibilite === 'en_livraison' ? 'En livraison' : 'Hors service'}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Commandes disponibles dans la zone */}
+          {driverData.availableOrders.length > 0 && profile.statut_disponibilite === 'disponible' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Commandes Disponibles dans {profile.ville_actuelle}</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Commandes compatibles avec votre véhicule ({driverData.driverVehicle?.capacity_kg}kg max)
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {driverData.availableOrders.map((order) => (
+                    <div key={order.id} className="p-4 border rounded-lg space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="space-y-1">
+                          <p className="font-medium">
+                            {order.pickup_address} → {order.delivery_address}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.description || 'Aucune description'}
+                          </p>
+                          <div className="flex space-x-4 text-xs text-muted-foreground">
+                            <span>Poids: {order.weight_kg}kg</span>
+                            <span>Prix: {order.price} MAD</span>
+                          </div>
+                        </div>
+                        <Button 
+                          size="sm"
+                          onClick={async () => {
+                            const { error } = await driverData.acceptOrder(order.id);
+                            if (error) {
+                              toast({
+                                title: "Erreur",
+                                description: error,
+                                variant: "destructive",
+                              });
+                            } else {
+                              toast({
+                                title: "Commande acceptée",
+                                description: "La commande a été assignée avec succès.",
+                              });
+                            }
+                          }}
+                        >
+                          Accepter
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </>
+      )}
+
       {/* Recent Orders */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            Commandes Récentes
+            {profile?.role === 'driver' ? 'Mes Commandes Assignées' : 'Commandes Récentes'}
             <Button variant="outline" size="sm">
               Voir tout
             </Button>
@@ -244,7 +367,7 @@ export default function Dashboard() {
           {recentOrders.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune commande récente</p>
+              <p>{profile?.role === 'driver' ? 'Aucune commande assignée' : 'Aucune commande récente'}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -257,9 +380,10 @@ export default function Dashboard() {
                     <p className="text-sm text-muted-foreground">
                       {order.description || 'Aucune description'}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(order.created_at).toLocaleDateString('fr-FR')}
-                    </p>
+                    <div className="flex space-x-4 text-xs text-muted-foreground">
+                      <span>{new Date(order.created_at).toLocaleDateString('fr-FR')}</span>
+                      {order.weight_kg && <span>Poids: {order.weight_kg}kg</span>}
+                    </div>
                   </div>
                   <div className="text-right space-y-2">
                     {getStatusBadge(order.status)}
@@ -267,6 +391,29 @@ export default function Dashboard() {
                       <p className="text-sm font-medium">
                         {order.price} MAD
                       </p>
+                    )}
+                    {profile?.role === 'driver' && order.status === 'in_transit' && (
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={async () => {
+                          const { error } = await driverData.completeOrder(order.id);
+                          if (error) {
+                            toast({
+                              title: "Erreur",
+                              description: error,
+                              variant: "destructive",
+                            });
+                          } else {
+                            toast({
+                              title: "Livraison terminée",
+                              description: "La commande a été marquée comme livrée.",
+                            });
+                          }
+                        }}
+                      >
+                        Marquer livrée
+                      </Button>
                     )}
                   </div>
                 </div>

@@ -11,6 +11,8 @@ export interface UserProfile {
   phone?: string;
   role: UserRole;
   company_id?: string;
+  ville_actuelle?: string;
+  statut_disponibilite?: string;
 }
 
 export function useAuth() {
