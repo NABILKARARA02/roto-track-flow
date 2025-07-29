@@ -98,6 +98,8 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"] | null
           updated_at: string | null
           vehicle_id: string | null
+          ville_depart: string | null
+          ville_destination: string | null
           weight_kg: number | null
         }
         Insert: {
@@ -118,6 +120,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"] | null
           updated_at?: string | null
           vehicle_id?: string | null
+          ville_depart?: string | null
+          ville_destination?: string | null
           weight_kg?: number | null
         }
         Update: {
@@ -138,6 +142,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"] | null
           updated_at?: string | null
           vehicle_id?: string | null
+          ville_depart?: string | null
+          ville_destination?: string | null
           weight_kg?: number | null
         }
         Relationships: [
@@ -180,7 +186,9 @@ export type Database = {
           id: string
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
+          statut_disponibilite: string | null
           updated_at: string | null
+          ville_actuelle: string | null
         }
         Insert: {
           company_id?: string | null
@@ -190,7 +198,9 @@ export type Database = {
           id: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          statut_disponibilite?: string | null
           updated_at?: string | null
+          ville_actuelle?: string | null
         }
         Update: {
           company_id?: string | null
@@ -200,7 +210,9 @@ export type Database = {
           id?: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          statut_disponibilite?: string | null
           updated_at?: string | null
+          ville_actuelle?: string | null
         }
         Relationships: [
           {
