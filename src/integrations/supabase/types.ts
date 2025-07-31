@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      city_coordinates: {
+        Row: {
+          city_name: string
+          created_at: string | null
+          id: string
+          latitude: number
+          longitude: number
+          region: string
+        }
+        Insert: {
+          city_name: string
+          created_at?: string | null
+          id?: string
+          latitude: number
+          longitude: number
+          region: string
+        }
+        Update: {
+          city_name?: string
+          created_at?: string | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          region?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           address: string | null
@@ -78,6 +105,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      distance_cache: {
+        Row: {
+          calculated_at: string | null
+          destination_city: string
+          distance_km: number
+          id: string
+          origin_city: string
+          road_factor: number
+          straight_line_distance: number
+        }
+        Insert: {
+          calculated_at?: string | null
+          destination_city: string
+          distance_km: number
+          id?: string
+          origin_city: string
+          road_factor: number
+          straight_line_distance: number
+        }
+        Update: {
+          calculated_at?: string | null
+          destination_city?: string
+          distance_km?: number
+          id?: string
+          origin_city?: string
+          road_factor?: number
+          straight_line_distance?: number
+        }
+        Relationships: []
+      }
+      distance_calculation_logs: {
+        Row: {
+          cache_hit: boolean | null
+          calculation_time_ms: number | null
+          created_at: string | null
+          destination_city: string
+          distance_km: number
+          error_message: string | null
+          id: string
+          origin_city: string
+        }
+        Insert: {
+          cache_hit?: boolean | null
+          calculation_time_ms?: number | null
+          created_at?: string | null
+          destination_city: string
+          distance_km: number
+          error_message?: string | null
+          id?: string
+          origin_city: string
+        }
+        Update: {
+          cache_hit?: boolean | null
+          calculation_time_ms?: number | null
+          created_at?: string | null
+          destination_city?: string
+          distance_km?: number
+          error_message?: string | null
+          id?: string
+          origin_city?: string
+        }
+        Relationships: []
       }
       orders: {
         Row: {
@@ -364,12 +454,39 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      distance_calculation_dashboard: {
+        Row: {
+          avg_calculation_time_ms: number | null
+          cache_hit_rate: number | null
+          cache_hits: number | null
+          errors: number | null
+          hour_bucket: string | null
+          total_calculations: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      cleanup_distance_cache: {
+        Args: { days_to_keep?: number }
+        Returns: number
+      }
+      get_cached_distance: {
+        Args: { origin_city: string; destination_city: string }
+        Returns: {
+          distance_km: number
+          straight_line_distance: number
+          road_factor: number
+          cache_hit: boolean
+        }[]
+      }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
+      }
+      process_orders_batch_with_cursor: {
+        Args: { batch_size?: number; max_processing_time_minutes?: number }
+        Returns: undefined
       }
     }
     Enums: {

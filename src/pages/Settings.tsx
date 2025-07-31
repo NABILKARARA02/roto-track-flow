@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Layout } from "@/components/Layout";
+import Layout from "@/components/Layout";
 import { PersonalInfoSection } from "@/components/settings/PersonalInfoSection";
 import { PasswordSection } from "@/components/settings/PasswordSection";
 import { NotificationSection } from "@/components/settings/NotificationSection";

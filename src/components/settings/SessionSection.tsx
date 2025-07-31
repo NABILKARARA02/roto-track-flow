@@ -14,8 +14,8 @@ interface LoginActivity {
   id: string;
   created_at: string;
   action_type: string;
-  ip_address: string;
-  user_agent: string;
+  ip_address: string | null;
+  user_agent: string | null;
   details: any;
 }
 
@@ -46,7 +46,11 @@ export function SessionSection() {
         .limit(10);
 
       if (error) throw error;
-      setActivities(data || []);
+      setActivities((data || []).map(item => ({
+        ...item,
+        ip_address: item.ip_address as string | null,
+        user_agent: item.user_agent as string | null,
+      })));
     } catch (error: any) {
       console.error('Error loading activity:', error);
     } finally {
@@ -75,7 +79,7 @@ export function SessionSection() {
     }
   };
 
-  const getDeviceIcon = (userAgent: string) => {
+  const getDeviceIcon = (userAgent: string | null) => {
     if (!userAgent) return <Monitor className="h-4 w-4" />;
     
     const ua = userAgent.toLowerCase();
