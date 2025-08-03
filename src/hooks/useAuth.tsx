@@ -103,8 +103,28 @@ export function useAuth() {
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    return { error };
+    try {
+      // Clean up auth state first
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      // Attempt global sign out
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      
+      // Force page redirect for clean state
+      if (!error) {
+        window.location.href = '/auth';
+      }
+      
+      return { error };
+    } catch (error) {
+      // Force redirect even on error to ensure logout
+      window.location.href = '/auth';
+      return { error };
+    }
   };
 
   return {
