@@ -185,7 +185,7 @@ export type Database = {
           pickup_date: string | null
           pickup_location: unknown | null
           price: number | null
-          status: Database["public"]["Enums"]["order_status"] | null
+          status: Database["public"]["Enums"]["order_status"]
           updated_at: string | null
           vehicle_id: string | null
           ville_depart: string | null
@@ -207,7 +207,7 @@ export type Database = {
           pickup_date?: string | null
           pickup_location?: unknown | null
           price?: number | null
-          status?: Database["public"]["Enums"]["order_status"] | null
+          status?: Database["public"]["Enums"]["order_status"]
           updated_at?: string | null
           vehicle_id?: string | null
           ville_depart?: string | null
@@ -229,7 +229,7 @@ export type Database = {
           pickup_date?: string | null
           pickup_location?: unknown | null
           price?: number | null
-          status?: Database["public"]["Enums"]["order_status"] | null
+          status?: Database["public"]["Enums"]["order_status"]
           updated_at?: string | null
           vehicle_id?: string | null
           ville_depart?: string | null
@@ -496,7 +496,10 @@ export type Database = {
         | "in_transit"
         | "delivered"
         | "cancelled"
-      user_role: "client" | "driver" | "admin"
+        | "en_attente"
+        | "transite"
+        | "livree"
+      user_role: "client" | "driver" | "admin" | "super_admin" | "chauffeur"
       vehicle_status: "available" | "in_use" | "maintenance" | "out_of_service"
     }
     CompositeTypes: {
@@ -631,8 +634,11 @@ export const Constants = {
         "in_transit",
         "delivered",
         "cancelled",
+        "en_attente",
+        "transite",
+        "livree",
       ],
-      user_role: ["client", "driver", "admin"],
+      user_role: ["client", "driver", "admin", "super_admin", "chauffeur"],
       vehicle_status: ["available", "in_use", "maintenance", "out_of_service"],
     },
   },
