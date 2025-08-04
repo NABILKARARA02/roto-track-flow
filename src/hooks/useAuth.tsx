@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
-export type UserRole = 'client' | 'driver' | 'admin';
+export type UserRole = 'client' | 'driver' | 'admin' | 'super_admin' | 'chauffeur';
 
 export interface UserProfile {
   id: string;
@@ -29,7 +29,7 @@ export function useAuth() {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user profile
+          // Fetch user profile with cache busting
           setTimeout(async () => {
             try {
               const { data: profileData } = await supabase
@@ -39,12 +39,17 @@ export function useAuth() {
                 .single();
               
               setProfile(profileData);
+              // Store updated profile in localStorage for immediate UI updates
+              if (profileData) {
+                localStorage.setItem('user_profile_cache', JSON.stringify(profileData));
+              }
             } catch (error) {
               console.error('Error fetching profile:', error);
             }
           }, 0);
         } else {
           setProfile(null);
+          localStorage.removeItem('user_profile_cache');
         }
         setLoading(false);
       }
@@ -127,6 +132,25 @@ export function useAuth() {
     }
   };
 
+  const refreshProfile = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+      
+      setProfile(profileData);
+      if (profileData) {
+        localStorage.setItem('user_profile_cache', JSON.stringify(profileData));
+      }
+    } catch (error) {
+      console.error('Error refreshing profile:', error);
+    }
+  };
+
   return {
     user,
     session,
@@ -134,6 +158,7 @@ export function useAuth() {
     loading,
     signUp,
     signIn,
-    signOut
+    signOut,
+    refreshProfile
   };
 }

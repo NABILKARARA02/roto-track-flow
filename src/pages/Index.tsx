@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Dashboard from '@/components/Dashboard';
 import OrderManagement from '@/components/OrderManagement';
+import { ProfileRefresh } from '@/components/ProfileRefresh';
 import { Card, CardContent } from '@/components/ui/card';
 import { Truck, MapPin, Users, BarChart3, Settings, Package } from 'lucide-react';
 
@@ -49,6 +50,7 @@ const Index = () => {
 
   return (
     <Layout activeTab={activeTab} onTabChange={setActiveTab}>
+      <ProfileRefresh />
       {renderContent()}
     </Layout>
   );

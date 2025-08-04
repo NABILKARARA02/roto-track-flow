@@ -55,12 +55,12 @@ export default function Layout({ children, activeTab = 'dashboard', onTabChange 
   };
 
   const navigationItems = [
-    { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, roles: ['admin', 'client', 'driver'] },
-    { id: 'orders', label: 'Commandes', icon: Package, roles: ['admin', 'client', 'driver'] },
-    { id: 'vehicles', label: 'Véhicules', icon: Truck, roles: ['admin', 'driver'] },
-    { id: 'tracking', label: 'Suivi GPS', icon: MapPin, roles: ['admin', 'client', 'driver'] },
-    { id: 'users', label: 'Utilisateurs', icon: Users, roles: ['admin'] },
-    { id: 'reports', label: 'Rapports', icon: Settings, roles: ['admin'] },
+    { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, roles: ['admin', 'client', 'driver', 'super_admin', 'chauffeur'] },
+    { id: 'orders', label: 'Commandes', icon: Package, roles: ['admin', 'client', 'driver', 'super_admin', 'chauffeur'] },
+    { id: 'vehicles', label: 'Véhicules', icon: Truck, roles: ['admin', 'driver', 'super_admin', 'chauffeur'] },
+    { id: 'tracking', label: 'Suivi GPS', icon: MapPin, roles: ['admin', 'client', 'driver', 'super_admin', 'chauffeur'] },
+    { id: 'users', label: 'Utilisateurs', icon: Users, roles: ['admin', 'super_admin'] },
+    { id: 'reports', label: 'Rapports', icon: Settings, roles: ['admin', 'super_admin'] },
   ];
 
   const visibleItems = navigationItems.filter(item => 
@@ -120,8 +120,9 @@ export default function Layout({ children, activeTab = 'dashboard', onTabChange 
                       {profile?.email}
                     </p>
                     <p className="text-xs leading-none text-transport-blue font-medium">
-                      {profile?.role === 'admin' ? 'Administrateur' : 
-                       profile?.role === 'driver' ? 'Conducteur' : 'Client'}
+                      {profile?.role === 'super_admin' ? 'Super Administrateur' :
+                       profile?.role === 'admin' ? 'Administrateur' : 
+                       profile?.role === 'driver' || profile?.role === 'chauffeur' ? 'Chauffeur' : 'Client'}
                     </p>
                   </div>
                 </DropdownMenuLabel>
