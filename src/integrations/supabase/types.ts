@@ -269,6 +269,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string | null
           company_id: string | null
           created_at: string | null
           email: string
@@ -281,6 +282,7 @@ export type Database = {
           ville_actuelle: string | null
         }
         Insert: {
+          account_status?: string | null
           company_id?: string | null
           created_at?: string | null
           email: string
@@ -293,6 +295,7 @@ export type Database = {
           ville_actuelle?: string | null
         }
         Update: {
+          account_status?: string | null
           company_id?: string | null
           created_at?: string | null
           email?: string
@@ -483,6 +486,10 @@ export type Database = {
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
+      }
+      is_user_locked: {
+        Args: { user_uuid: string }
+        Returns: boolean
       }
       process_orders_batch_with_cursor: {
         Args: { batch_size?: number; max_processing_time_minutes?: number }
