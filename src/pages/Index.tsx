@@ -4,6 +4,9 @@ import { Navigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Dashboard from '@/components/Dashboard';
 import OrderManagement from '@/components/OrderManagement';
+import UserManagement from '@/components/UserManagement';
+import VehicleManagement from '@/components/VehicleManagement';
+import Reports from '@/components/Reports';
 import { ProfileRefresh } from '@/components/ProfileRefresh';
 import { Card, CardContent } from '@/components/ui/card';
 import { Truck, MapPin, Users, BarChart3, Settings, Package } from 'lucide-react';
@@ -56,19 +59,7 @@ const Index = () => {
   );
 };
 
-// Placeholder components for future implementation
-const VehicleManagement = () => (
-  <div className="p-6">
-    <Card>
-      <CardContent className="text-center py-12">
-        <Truck className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <h3 className="text-lg font-medium mb-2">Gestion des Véhicules</h3>
-        <p className="text-muted-foreground">Module en cours de développement</p>
-      </CardContent>
-    </Card>
-  </div>
-);
-
+// Placeholder component for GPS tracking
 const GPSTracking = () => (
   <div className="p-6">
     <Card>
@@ -76,30 +67,6 @@ const GPSTracking = () => (
         <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
         <h3 className="text-lg font-medium mb-2">Suivi GPS</h3>
         <p className="text-muted-foreground">Carte de suivi en temps réel en cours de développement</p>
-      </CardContent>
-    </Card>
-  </div>
-);
-
-const UserManagement = () => (
-  <div className="p-6">
-    <Card>
-      <CardContent className="text-center py-12">
-        <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <h3 className="text-lg font-medium mb-2">Gestion des Utilisateurs</h3>
-        <p className="text-muted-foreground">Module en cours de développement</p>
-      </CardContent>
-    </Card>
-  </div>
-);
-
-const Reports = () => (
-  <div className="p-6">
-    <Card>
-      <CardContent className="text-center py-12">
-        <BarChart3 className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <h3 className="text-lg font-medium mb-2">Rapports et Statistiques</h3>
-        <p className="text-muted-foreground">Génération de rapports en cours de développement</p>
       </CardContent>
     </Card>
   </div>

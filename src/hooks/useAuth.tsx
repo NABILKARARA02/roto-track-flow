@@ -13,6 +13,7 @@ export interface UserProfile {
   company_id?: string;
   ville_actuelle?: string;
   statut_disponibilite?: string;
+  account_status?: string;
 }
 
 export function useAuth() {
